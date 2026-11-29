@@ -65,13 +65,17 @@ class Demo(BaseHTTPRequestHandler):
             def lire(nom):
                 return champs[nom].get_content().strip()
             photo = champs["photo"]
+            ia_est_valide = lire("ia_est_valide")
+            ia_classe = lire("ia_classe")
+            ia_confiance = float(lire("ia_confiance"))
             if (
                 photo.get_content_type() != "image/jpeg"
                 or not photo.get_payload(decode=True).startswith(b"\xff\xd8\xff")
                 or lire("utilisateur_id") != COMPTE["id"]
-                or lire("ia_est_valide") != "true"
-                or not lire("ia_classe")
-                or not 0.65 <= float(lire("ia_confiance")) <= 1
+                or ia_est_valide not in ("true", "false")
+                or not ia_classe
+                or not 0 <= ia_confiance <= 1
+                or (ia_est_valide == "true" and ia_confiance < 0.65)
                 or not -90 <= float(lire("latitude")) <= 90
                 or not -180 <= float(lire("longitude")) <= 180
             ):
@@ -82,6 +86,9 @@ class Demo(BaseHTTPRequestHandler):
                 "statut": "EN_TRAITEMENT",
                 "green_token_attribue": False,
                 "image": None,
+                "ia_est_valide": ia_est_valide == "true",
+                "ia_classe": ia_classe,
+                "ia_confiance": ia_confiance,
                 "date_creation": datetime.now(timezone.utc).isoformat(),
             }
             SIGNALEMENTS.append(signalement)

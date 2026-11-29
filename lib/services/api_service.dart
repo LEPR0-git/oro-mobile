@@ -121,9 +121,9 @@ class ApiService {
     required double longitude,
     required AnalyseIaResultat analyse,
   }) {
-    if (!analyse.estValide ||
-        !analyse.confiance.isFinite ||
-        analyse.confiance < AnalyseIaResultat.seuil ||
+    if (!analyse.confiance.isFinite ||
+        analyse.confiance < 0 ||
+        (analyse.estValide && analyse.confiance < AnalyseIaResultat.seuil) ||
         analyse.confiance > 1 ||
         !latitude.isFinite ||
         !longitude.isFinite ||
@@ -142,7 +142,7 @@ class ApiService {
             'utilisateur_id': utilisateurId,
             'latitude': latitude.toString(),
             'longitude': longitude.toString(),
-            'ia_est_valide': 'true',
+            'ia_est_valide': analyse.estValide.toString(),
             'ia_classe': analyse.classePredite,
             'ia_confiance': analyse.confiance.toString(),
           })

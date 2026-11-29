@@ -117,10 +117,7 @@ class _NouveauSignalementScreenState extends State<NouveauSignalementScreen> {
   Future<void> _envoyer() async {
     final photo = _photo;
     final position = _position;
-    if (_progression != null ||
-        photo == null ||
-        position == null ||
-        !photo.resultat.estValide) {
+    if (_progression != null || photo == null || position == null) {
       return;
     }
     setState(() {
@@ -179,11 +176,12 @@ class _NouveauSignalementScreenState extends State<NouveauSignalementScreen> {
             ] else if (photo != null) ...[
               Text(photo.resultat.motif),
               Text(
-                'Confiance du modèle · ${(photo.resultat.confiance * 100).toStringAsFixed(1)} %',
+                'Classe prédite · ${photo.resultat.classePredite} '
+                '(${(photo.resultat.confiance * 100).toStringAsFixed(1)} %)',
               ),
             ] else
               const Text(
-                'Photographiez le bac à déchets sur place. Sa position sera jointe au signalement.',
+                'Photographiez un bac débordant ou un dépôt de déchets sur place. La position sera jointe au signalement.',
               ),
             if (position != null)
               Text(
@@ -206,7 +204,7 @@ class _NouveauSignalementScreenState extends State<NouveauSignalementScreen> {
                 photo == null ? 'Prendre une photo' : 'Reprendre la photo',
               ),
             ),
-            if (photo?.resultat.estValide == true)
+            if (photo != null && position != null)
               FilledButton.icon(
                 onPressed: occupe ? null : _envoyer,
                 icon: const Icon(Icons.send_outlined),

@@ -113,7 +113,37 @@ void main() {
     expect(resultatEnvoi.statut, 'EN_TRAITEMENT');
   });
 
-  test('un score inférieur au seuil ne déclenche aucun POST', () {
+  test('envoi d’un avis incertain avec son score original', () async {
+    final service = api(
+      MockClient((request) async {
+        final corps = latin1.decode(request.bodyBytes);
+        expect(corps, contains('name="ia_est_valide"\r\n\r\nfalse\r\n'));
+        expect(corps, contains('name="ia_classe"\r\n\r\nbucket\r\n'));
+        expect(corps, contains('name="ia_confiance"\r\n\r\n0.078\r\n'));
+        return http.Response(
+          jsonEncode(
+            signalement('sig_2', 'EN_TRAITEMENT', '2026-11-28T15:45:00Z'),
+          ),
+          201,
+        );
+      }),
+    );
+    final resultatEnvoi = await service.envoyer(
+      jpeg: Uint8List.fromList(jpegMinimal),
+      utilisateurId: 'usr_1',
+      latitude: 3.8,
+      longitude: 11.5,
+      analyse: AnalyseIaResultat(
+        estValide: false,
+        classePredite: 'bucket',
+        confiance: 0.078,
+        motif: 'Analyse locale incertaine.',
+      ),
+    );
+    expect(resultatEnvoi.statut, 'EN_TRAITEMENT');
+  });
+
+  test('un avis positif incohérent ne déclenche aucun POST', () {
     final service = api(MockClient((_) async => fail('POST inattendu')));
     expect(
       () => service.envoyer(

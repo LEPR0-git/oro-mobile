@@ -1,6 +1,6 @@
 # ORO Mobile
 
-Terminal citoyen Flutter pour photographier un bac à déchets sur place, vérifier la photo sur le téléphone et transmettre le signalement géolocalisé aux services ORO. Le tableau de bord présente les signalements, leur statut et les Green Tokens confirmés par le serveur.
+Terminal citoyen Flutter pour photographier un bac débordant ou un dépôt de déchets sur place, vérifier la photo sur le téléphone et transmettre le signalement géolocalisé aux services ORO. Le tableau de bord présente les signalements, leur statut et les Green Tokens confirmés par le serveur.
 
 ## Démarrage
 
@@ -50,7 +50,7 @@ adb reverse tcp:8080 tcp:8080
 flutter run --dart-define=ORO_API_URL=http://127.0.0.1:8080
 ```
 
-Connectez-vous avec `demo@oro.test` et `oro-demo`. Lors de la capture, autorisez la caméra et la localisation. Cadrez une poubelle de près avec un bon éclairage. Une photo admissible affiche un aperçu avant l’envoi.
+Connectez-vous avec `demo@oro.test` et `oro-demo`. Lors de la capture, autorisez la caméra et la localisation. Photographiez un bac débordant ou un dépôt de déchets. Après la capture et la géolocalisation, vérifiez l’aperçu puis envoyez le signalement, même si l’analyse locale est incertaine. Il apparaît au statut `EN_TRAITEMENT`.
 
 ## Contrat d’intégration
 
@@ -59,6 +59,8 @@ Connectez-vous avec `demo@oro.test` et `oro-demo`. Lors de la capture, autorisez
 | Connexion | `POST /api/v1/auth/login` | Compte et solde de Green Tokens |
 | Envoi | `POST /api/v1/signalements` | HTTP 201 et signalement créé |
 | Historique | `GET /api/v1/signalements?utilisateur_id={id}` | Liste des signalements et indicateurs de récompense |
+
+L’avis local est transmis dans `ia_est_valide`, avec la classe prédite et son score. L’API de démo accepte les deux valeurs. Avant le raccordement au service de réception réel, celui-ci doit accepter les deux valeurs et transmettre les cas incertains à la validation.
 
 Le client accepte un tableau JSON ou un objet contenant `signalements` pour la liste, dont l’enveloppe reste à confirmer avec l’équipe Réception. La route de changement de statut et l’attribution des Green Tokens sont opérées côté serveur. Voir le [rapport technique](docs/RAPPORT_TECHNIQUE.md) pour les détails et les limites du modèle.
 

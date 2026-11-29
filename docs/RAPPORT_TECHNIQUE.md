@@ -19,13 +19,10 @@ sequenceDiagram
     A-->>M: Compte et solde
     C->>M: Photographier
     M->>M: GPS et analyse LiteRT
-    alt Photo admissible
-        C->>M: Confirmer l’envoi
-        M->>R: Envoyer le JPEG et le GPS
-        R-->>M: Signalement créé
-    else Photo refusée
-        M-->>C: Proposer une nouvelle capture
-    end
+    M-->>C: Aperçu et avis local
+    C->>M: Confirmer l’envoi
+    M->>R: Envoyer le JPEG, le GPS et l’avis local
+    R-->>M: Signalement créé
     M->>R: Demander l’historique
     R-->>M: Statuts et récompenses
 ```
@@ -34,7 +31,7 @@ sequenceDiagram
 
 J’ai retenu **EfficientNet-Lite0 préentraîné sur ImageNet, dans sa variante quantifiée 8 bits publiée pour MediaPipe**. Le fichier fait environ 5,2 Mio. Il s’installe avec le paquet de l’application et s’exécute sur le téléphone via LiteRT. Le script de préparation vérifie la somme SHA-256 avant de mettre en place les poids et les libellés. Aucune requête réseau n’intervient pendant l’inférence.
 
-La photo est corrigée selon son orientation puis redimensionnée en RGB 224 × 224. Le modèle produit 1 000 scores quantifiés. L’application déquantifie le score de la classe dominante selon les paramètres du tenseur de sortie. Elle autorise l’envoi lorsque la classe dominante est `ashcan` et que le score est au moins de 0,65. Le décodage et l’inférence tournent dans un isolate Dart. Le JPEG envoyé est régénéré à partir des pixels pour retirer les métadonnées originales de la caméra.
+La photo est corrigée selon son orientation puis redimensionnée en RGB 224 × 224. Le modèle produit 1 000 scores quantifiés. L’application déquantifie le score de la classe dominante selon les paramètres du tenseur de sortie. Elle considère l’avis local comme positif lorsque la classe dominante est `ashcan` et que le score est au moins de 0,65. Si l’avis est incertain, le mobile envoie `ia_est_valide=false` et la prédiction mesurée avec le signalement. La décision finale relève de la validation serveur. Le décodage et l’inférence tournent dans un isolate Dart. Le JPEG envoyé est régénéré à partir des pixels pour retirer les métadonnées originales de la caméra.
 
 **Portée actuelle.** Ce filtre reconnaît une catégorie générique de poubelles. Une poubelle vide peut être acceptée. La mesure du remplissage et la reconnaissance des dépôts sauvages ou des tas de déchets au sol demandent un modèle dédié. Le seuil reprend le contrat API et n’a pas été calibré sur des scènes ORO. Le score du réseau est un score de classification, sans garantie de fiabilité sur le terrain.
 
@@ -55,8 +52,8 @@ Les poids proviennent de la [ressource officielle MediaPipe EfficientNet-Lite0, 
 ## Vérifications
 
 - `flutter analyze` a terminé sans anomalie et les six tests Flutter ont réussi. Ils couvrent les champs de connexion, le refus d’accès, le multipart, la frontière du seuil, le tri de l’historique et la restitution des récompenses.
-- Le serveur de démonstration a retourné 200 pour le compte fictif, 401 pour une connexion incorrecte et 201 pour un signalement multipart. Le nouveau signalement est réapparu dans la liste au statut `EN_TRAITEMENT`.
+- Le serveur de démonstration a retourné 200 pour le compte fictif, 401 pour une connexion incorrecte et 201 pour un signalement multipart. Le nouveau signalement est réapparu dans la liste au statut `EN_TRAITEMENT`. Le test multipart de l’avis consultatif vérifie aussi la réception d’un avis incertain à 7,8 % et le refus des données invalides.
 - Le bundle Flutter et l’APK Android ARM64 de débogage ont été générés. Le contrôle de l’APK a confirmé sa signature, la présence de la bibliothèque native LiteRT et l’empreinte SHA-256 des poids embarqués.
-- L’inférence des poids LiteRT a été vérifiée séparément sur ordinateur. Deux photos de poubelles ont obtenu 91,8 % et 68,0 % pour `ashcan`. Une autre poubelle a été classée `bucket` et refusée. Ces exemples vérifient le chemin de calcul et illustrent les faux refus possibles. [Photo Bin.JPG](https://commons.wikimedia.org/wiki/File:Bin.JPG), [photo JavaClean 240 liter](https://commons.wikimedia.org/wiki/File:JavaClean_240_liter.jpg), [photo Garbage can](https://commons.wikimedia.org/wiki/File:Garbage_can.jpg).
+- L’inférence des poids LiteRT a été vérifiée séparément sur ordinateur. Deux photos de poubelles ont obtenu 91,8 % et 68,0 % pour `ashcan`. Une autre poubelle a été classée `bucket` et aurait été refusée avec l’ancien filtre. Ces exemples vérifient le chemin de calcul et illustrent les faux refus possibles. [Photo Bin.JPG](https://commons.wikimedia.org/wiki/File:Bin.JPG), [photo JavaClean 240 liter](https://commons.wikimedia.org/wiki/File:JavaClean_240_liter.jpg), [photo Garbage can](https://commons.wikimedia.org/wiki/File:Garbage_can.jpg).
 
 Les essais sur téléphone physique, la compilation iOS et la validation contre les services déployés restent à effectuer. Les URL de ces services restent à renseigner.

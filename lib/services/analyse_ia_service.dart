@@ -83,7 +83,7 @@ class AnalyseIaService {
         confiance: confiance,
         motif: estValide
             ? 'Bac à déchets reconnu. Vérifiez la photo et la position avant l’envoi.'
-            : 'Bac à déchets non reconnu avec une confiance suffisante. Cadrez le bac et reprenez la photo.',
+            : 'Analyse locale incertaine. Si la photo montre des déchets, vous pouvez l’envoyer pour validation.',
       );
     } finally {
       interpreteur.close();
