@@ -1,0 +1,9 @@
+.dart_tool/
+.flutter-plugins*
+.idea/
+*.iml
+build/
+coverage/
+__pycache__/
+/assets/model.tflite
+/assets/labels.txt
