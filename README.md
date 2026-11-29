@@ -4,7 +4,7 @@ Terminal citoyen Flutter pour photographier un bac à déchets sur place, vérif
 
 ## Démarrage
 
-Prérequis : Flutter 3.32.8 ou compatible avec Dart 3.8, Android SDK Platform 36 et JDK 17 pour Android, ou macOS avec Xcode et CocoaPods pour iOS. Python 3 sert à préparer les poids du modèle et à lancer la démonstration.
+Installez Flutter 3.32.8 ou une version compatible avec Dart 3.8. Le build Android utilise Android SDK Platform 36, le NDK 27.0.12077973 et JDK 17. Le build iOS se fait sur macOS avec Xcode et CocoaPods. Python 3 sert à préparer les poids du modèle et à lancer la démonstration.
 
 ```bash
 git clone https://github.com/LEPR0-git/oro-mobile.git
@@ -13,13 +13,13 @@ python3 scripts/preparer_modele.py
 flutter pub get
 ```
 
-Avec une passerelle HTTPS qui expose les deux services :
+Utilisez cette commande si une passerelle HTTPS expose les deux services.
 
 ```bash
 flutter run --dart-define=ORO_API_URL=https://api.votre-domaine.tld
 ```
 
-Avec des services distincts :
+Indiquez les deux URL si les services sont déployés séparément.
 
 ```bash
 flutter run \
@@ -37,13 +37,13 @@ L’API de démonstration est un serveur local distinct qui fournit un compte fi
 python3 scripts/api_demo.py
 ```
 
-Dans un second terminal, pour l’émulateur Android :
+Dans un second terminal, lancez Flutter sur l’émulateur Android.
 
 ```bash
 flutter run --dart-define=ORO_API_URL=http://10.0.2.2:8080
 ```
 
-Pour un téléphone Android connecté en USB avec le débogage activé :
+Sur un téléphone Android, activez le débogage USB et exécutez ces commandes.
 
 ```bash
 adb reverse tcp:8080 tcp:8080

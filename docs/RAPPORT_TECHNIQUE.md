@@ -6,7 +6,29 @@ La base fournie était un prototype Flutter composé de trois écrans. La connex
 
 La réalisation conserve Flutter et sépare les écrans, les modèles de données, le client HTTP et le service d’inférence. Le parcours commence par le compte fourni par l’API Auth, puis récupère l’historique depuis l’API Réception. La création passe par la caméra, une position GPS réelle et une analyse locale. Après prévisualisation, l’utilisateur décide d’envoyer le JPEG et ses coordonnées. L’écran affiche la réussite après le HTTP 201 et une réponse valide du serveur.
 
-Le client envoie exactement les champs multipart documentés : `photo`, `utilisateur_id`, `latitude`, `longitude`, `ia_est_valide`, `ia_classe` et `ia_confiance`. Il utilise le statut et la date retournés par le service. Une erreur de capture, de localisation, d’inférence ou de transmission s’affiche dans le parcours concerné. Une transmission interrompue peut avoir abouti côté serveur. Le client demande alors de vérifier l’historique et évite tout renvoi automatique. Il faudrait une clé d’idempotence reconnue par l’API pour fiabiliser un renvoi automatique.
+Le client envoie les champs multipart `photo`, `utilisateur_id`, `latitude`, `longitude`, `ia_est_valide`, `ia_classe` et `ia_confiance`. Il utilise le statut et la date retournés par le service. Une erreur de capture, de localisation, d’inférence ou de transmission s’affiche dans le parcours concerné. Une transmission interrompue peut avoir abouti côté serveur. Le client demande alors de vérifier l’historique et évite tout renvoi automatique. Il faudrait une clé d’idempotence reconnue par l’API pour fiabiliser un renvoi automatique.
+
+```mermaid
+sequenceDiagram
+    actor C as Citoyen
+    participant M as Terminal ORO
+    participant A as Auth
+    participant R as Réception
+    C->>M: Se connecter
+    M->>A: Envoyer les identifiants
+    A-->>M: Compte et solde
+    C->>M: Photographier
+    M->>M: GPS et analyse LiteRT
+    alt Photo admissible
+        C->>M: Confirmer l’envoi
+        M->>R: Envoyer le JPEG et le GPS
+        R-->>M: Signalement créé
+    else Photo refusée
+        M-->>C: Proposer une nouvelle capture
+    end
+    M->>R: Demander l’historique
+    R-->>M: Statuts et récompenses
+```
 
 ## Modèle embarqué
 
@@ -14,11 +36,11 @@ J’ai retenu **EfficientNet-Lite0 préentraîné sur ImageNet, dans sa variante
 
 La photo est corrigée selon son orientation puis redimensionnée en RGB 224 × 224. Le modèle produit 1 000 scores quantifiés. L’application déquantifie le score de la classe dominante selon les paramètres du tenseur de sortie. Elle autorise l’envoi lorsque la classe dominante est `ashcan` et que le score est au moins de 0,65. Le décodage et l’inférence tournent dans un isolate Dart. Le JPEG envoyé est régénéré à partir des pixels pour retirer les métadonnées originales de la caméra.
 
-**Portée actuelle.** Ce filtre reconnaît une catégorie générique de poubelles. Une poubelle vide peut être acceptée. Le modèle ne mesure pas le remplissage et n’a pas de classe dédiée aux dépôts sauvages ou aux tas de déchets au sol. Le seuil reprend le contrat API et n’a pas été calibré sur des scènes ORO. Le score du réseau est un score de classification, sans garantie de fiabilité sur le terrain.
+**Portée actuelle.** Ce filtre reconnaît une catégorie générique de poubelles. Une poubelle vide peut être acceptée. La mesure du remplissage et la reconnaissance des dépôts sauvages ou des tas de déchets au sol demandent un modèle dédié. Le seuil reprend le contrat API et n’a pas été calibré sur des scènes ORO. Le score du réseau est un score de classification, sans garantie de fiabilité sur le terrain.
 
-Pour couvrir les catégories métier, l’équipe IA pourra livrer un LiteRT entraîné sur des scènes représentatives : bacs pleins, dépôts sauvages, tas au sol et cas négatifs, dont bacs vides et déchets isolés. Évaluer les faux refus et les faux accords sur des sites séparés de l’entraînement, puis mesurer la latence sur un Android d’entrée de gamme, permettra de décider du seuil avant déploiement. Les poids, les libellés et le prétraitement doivent évoluer ensemble.
+Pour couvrir les catégories métier, l’équipe IA pourra livrer un modèle LiteRT entraîné sur des photos de bacs pleins, de dépôts sauvages et de tas au sol, ainsi que sur des exemples négatifs comme les bacs vides et les déchets isolés. Évaluer les faux refus et les faux accords sur des sites séparés de l’entraînement, puis mesurer la latence sur un Android d’entrée de gamme, permettra de décider du seuil avant déploiement. Les poids, les libellés et le prétraitement doivent évoluer ensemble.
 
-Source du modèle : [ressource officielle MediaPipe EfficientNet-Lite0, version 1](https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/int8/1/efficientnet_lite0.tflite).
+Les poids proviennent de la [ressource officielle MediaPipe EfficientNet-Lite0, version 1](https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/int8/1/efficientnet_lite0.tflite).
 
 ## Intégration avec les autres équipes
 
