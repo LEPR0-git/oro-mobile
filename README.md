@@ -4,7 +4,7 @@ Terminal citoyen Flutter pour photographier un bac à déchets sur place, vérif
 
 ## Démarrage
 
-Prérequis : Flutter 3.32.8 ou compatible avec Dart 3.8, SDK Android et JDK 17 pour Android, ou macOS avec Xcode et CocoaPods pour iOS. Python 3 sert à préparer les poids du modèle et à lancer la démonstration.
+Prérequis : Flutter 3.32.8 ou compatible avec Dart 3.8, Android SDK Platform 36 et JDK 17 pour Android, ou macOS avec Xcode et CocoaPods pour iOS. Python 3 sert à préparer les poids du modèle et à lancer la démonstration.
 
 ```bash
 git clone https://github.com/LEPR0-git/oro-mobile.git

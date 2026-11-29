@@ -32,4 +32,7 @@ Source du modèle : [ressource officielle MediaPipe EfficientNet-Lite0, version 
 
 ## Vérifications
 
-Les tests du dépôt couvrent la connexion, le refus d’accès, l’envoi multipart, la frontière du seuil et la restitution des récompenses. Le banc de démonstration permet de vérifier séparément le chaînage des écrans avec des réponses HTTP conformes au PDF.
+- `flutter analyze` a terminé sans anomalie et les six tests Flutter ont réussi. Ils couvrent les champs de connexion, le refus d’accès, le multipart, la frontière du seuil, le tri de l’historique et la restitution des récompenses.
+- Le serveur de démonstration a retourné 200 pour le compte fictif, 401 pour une connexion incorrecte et 201 pour un signalement multipart. Le nouveau signalement est réapparu dans la liste au statut `EN_TRAITEMENT`.
+- Le bundle Flutter Android ARM64 a été généré. Les poids inclus ont la même empreinte que le fichier téléchargé.
+- L’inférence des poids LiteRT a été vérifiée séparément sur ordinateur. Deux photos de poubelles ont obtenu 91,8 % et 68,0 % pour `ashcan`. Une autre poubelle a été classée `bucket` et refusée. Ces exemples vérifient le chemin de calcul et illustrent les faux refus possibles. [Photo Bin.JPG](https://commons.wikimedia.org/wiki/File:Bin.JPG), [photo JavaClean 240 liter](https://commons.wikimedia.org/wiki/File:JavaClean_240_liter.jpg), [photo Garbage can](https://commons.wikimedia.org/wiki/File:Garbage_can.jpg).
