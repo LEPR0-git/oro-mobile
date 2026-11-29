@@ -56,5 +56,7 @@ Les poids proviennent de la [ressource officielle MediaPipe EfficientNet-Lite0, 
 
 - `flutter analyze` a terminé sans anomalie et les six tests Flutter ont réussi. Ils couvrent les champs de connexion, le refus d’accès, le multipart, la frontière du seuil, le tri de l’historique et la restitution des récompenses.
 - Le serveur de démonstration a retourné 200 pour le compte fictif, 401 pour une connexion incorrecte et 201 pour un signalement multipart. Le nouveau signalement est réapparu dans la liste au statut `EN_TRAITEMENT`.
-- Le bundle Flutter Android ARM64 a été généré. Les poids inclus ont la même empreinte que le fichier téléchargé.
+- Le bundle Flutter et l’APK Android ARM64 de débogage ont été générés. Le contrôle de l’APK a confirmé sa signature, la présence de la bibliothèque native LiteRT et l’empreinte SHA-256 des poids embarqués.
 - L’inférence des poids LiteRT a été vérifiée séparément sur ordinateur. Deux photos de poubelles ont obtenu 91,8 % et 68,0 % pour `ashcan`. Une autre poubelle a été classée `bucket` et refusée. Ces exemples vérifient le chemin de calcul et illustrent les faux refus possibles. [Photo Bin.JPG](https://commons.wikimedia.org/wiki/File:Bin.JPG), [photo JavaClean 240 liter](https://commons.wikimedia.org/wiki/File:JavaClean_240_liter.jpg), [photo Garbage can](https://commons.wikimedia.org/wiki/File:Garbage_can.jpg).
+
+Les essais sur téléphone physique, la compilation iOS et la validation contre les services déployés restent à effectuer. Les URL de ces services restent à renseigner.
