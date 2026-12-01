@@ -4,12 +4,14 @@ class Utilisateur {
     required this.nom,
     required this.email,
     required this.greenTokens,
+    this.accessToken,
   });
 
   final String id;
   final String nom;
   final String email;
   final int greenTokens;
+  final String? accessToken;
 
   factory Utilisateur.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
@@ -21,6 +23,7 @@ class Utilisateur {
       nom: json['nom'] as String,
       email: json['email'] as String,
       greenTokens: solde,
+      accessToken: json['access_token'] as String?,
     );
   }
 }

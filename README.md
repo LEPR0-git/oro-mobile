@@ -70,3 +70,7 @@ Le client accepte un tableau JSON ou un objet contenant `signalements` pour la l
 flutter analyze
 flutter test
 ```
+
+## Intégration MLOps
+
+Le [contrat de collecte et la répartition du travail](docs/INTEGRATION_MLOPS.md) décrivent la version du modèle transmise par l'APK, le raccordement Auth/Réception et le parcours d'annotation du binôme.

@@ -39,7 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
       _erreur = null;
     });
     try {
-      final resultats = await widget.api.lister(widget.utilisateur.id);
+      final resultats = await widget.api.lister(
+        widget.utilisateur.id,
+        accessToken: widget.utilisateur.accessToken,
+      );
       if (mounted) setState(() => _signalements = resultats);
     } on ApiException catch (erreur) {
       if (mounted) setState(() => _erreur = erreur.message);
@@ -54,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => NouveauSignalementScreen(
           api: widget.api,
           utilisateurId: widget.utilisateur.id,
+          accessToken: widget.utilisateur.accessToken,
         ),
       ),
     );

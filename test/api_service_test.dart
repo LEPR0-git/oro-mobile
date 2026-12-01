@@ -26,6 +26,7 @@ const jpegMinimal = [0xff, 0xd8, 0xff];
 AnalyseIaResultat resultat(double score) => AnalyseIaResultat(
   estValide: true,
   classePredite: 'ashcan',
+  versionModele: 'r1-test',
   confiance: score,
   motif: '',
 );
@@ -49,6 +50,7 @@ void main() {
             'nom': 'ORO',
             'email': 'oro@example.org',
             'green_tokens': 12,
+            'access_token': 'jeton-test',
           }),
           200,
         );
@@ -56,6 +58,7 @@ void main() {
     );
     final utilisateur = await service.seConnecter('oro@example.org', 'demo');
     expect(utilisateur.greenTokens, 12);
+    expect(utilisateur.accessToken, 'jeton-test');
   });
 
   test('un refus Auth ne fabrique aucune session', () async {
@@ -74,6 +77,7 @@ void main() {
           'https://signalements.example/api/v1/signalements',
         );
         expect(request.method, 'POST');
+        expect(request.headers['authorization'], 'Bearer jeton-test');
         expect(
           request.headers['content-type'],
           startsWith('multipart/form-data; boundary='),
@@ -86,6 +90,7 @@ void main() {
           'ia_est_valide': 'true',
           'ia_classe': 'ashcan',
           'ia_confiance': '0.65',
+          'ia_modele_version': 'r1-test',
         }.entries) {
           expect(
             corps,
@@ -109,6 +114,7 @@ void main() {
       latitude: 3.8,
       longitude: 11.5,
       analyse: resultat(0.65),
+      accessToken: 'jeton-test',
     );
     expect(resultatEnvoi.statut, 'EN_TRAITEMENT');
   });
@@ -136,6 +142,7 @@ void main() {
       analyse: AnalyseIaResultat(
         estValide: false,
         classePredite: 'bucket',
+        versionModele: 'r1-test',
         confiance: 0.078,
         motif: 'Analyse locale incertaine.',
       ),
@@ -157,10 +164,22 @@ void main() {
     );
   });
 
+  test('un jeton ne part pas vers une API HTTP', () {
+    final service = ApiService(
+      client: MockClient((_) async => fail('Requête HTTP inattendue')),
+      signalementsUrl: 'http://192.168.1.10:8080',
+    );
+    expect(
+      () => service.lister('usr_1', accessToken: 'jeton-test'),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
   test('historique trié et récompense issue du serveur', () async {
     final service = api(
       MockClient((request) async {
         expect(request.method, 'GET');
+        expect(request.headers['authorization'], 'Bearer jeton-test');
         expect(request.url.queryParameters, {'utilisateur_id': 'usr_1'});
         return http.Response(
           jsonEncode([
@@ -171,7 +190,7 @@ void main() {
         );
       }),
     );
-    final historique = await service.lister('usr_1');
+    final historique = await service.lister('usr_1', accessToken: 'jeton-test');
     expect(historique.map((s) => s.id), ['recent', 'ancien']);
     expect(historique.first.greenTokenAttribue, isTrue);
   });

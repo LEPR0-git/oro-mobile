@@ -90,12 +90,28 @@ class ApiService {
     );
   }
 
-  Future<List<Signalement>> lister(String utilisateurId) {
+  Map<String, String> _entetesSignalements(Uri uri, String? accessToken) {
+    if (accessToken != null && uri.scheme != 'https') {
+      throw const ApiException('HTTPS est requis pour envoyer le jeton ORO.');
+    }
+    return {
+      'Accept': 'application/json',
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    };
+  }
+
+  Future<List<Signalement>> lister(
+    String utilisateurId, {
+    String? accessToken,
+  }) {
     final uri = _route(_signalementsUrl, 'signalements', {
       'utilisateur_id': utilisateurId,
     });
+    final demande = http.Request('GET', uri)
+      ..followRedirects = false
+      ..headers.addAll(_entetesSignalements(uri, accessToken));
     return _executer(
-      () => _client.get(uri, headers: {'Accept': 'application/json'}),
+      () async => http.Response.fromStream(await _client.send(demande)),
       200,
       (json) {
         final lignes = json is Map<String, dynamic>
@@ -120,6 +136,7 @@ class ApiService {
     required double latitude,
     required double longitude,
     required AnalyseIaResultat analyse,
+    String? accessToken,
   }) {
     if (!analyse.confiance.isFinite ||
         analyse.confiance < 0 ||
@@ -135,25 +152,27 @@ class ApiService {
         jpeg[2] != 0xff) {
       throw const ApiException('Photo, analyse ou coordonnées invalides.');
     }
-    final demande =
-        http.MultipartRequest('POST', _route(_signalementsUrl, 'signalements'))
-          ..headers['Accept'] = 'application/json'
-          ..fields.addAll({
-            'utilisateur_id': utilisateurId,
-            'latitude': latitude.toString(),
-            'longitude': longitude.toString(),
-            'ia_est_valide': analyse.estValide.toString(),
-            'ia_classe': analyse.classePredite,
-            'ia_confiance': analyse.confiance.toString(),
-          })
-          ..files.add(
-            http.MultipartFile.fromBytes(
-              'photo',
-              jpeg,
-              filename: 'signalement.jpg',
-              contentType: MediaType('image', 'jpeg'),
-            ),
-          );
+    final uri = _route(_signalementsUrl, 'signalements');
+    final entetes = _entetesSignalements(uri, accessToken);
+    final demande = http.MultipartRequest('POST', uri)
+      ..headers.addAll(entetes)
+      ..fields.addAll({
+        'utilisateur_id': utilisateurId,
+        'latitude': latitude.toString(),
+        'longitude': longitude.toString(),
+        'ia_est_valide': analyse.estValide.toString(),
+        'ia_classe': analyse.classePredite,
+        'ia_confiance': analyse.confiance.toString(),
+        'ia_modele_version': analyse.versionModele,
+      })
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          'photo',
+          jpeg,
+          filename: 'signalement.jpg',
+          contentType: MediaType('image', 'jpeg'),
+        ),
+      );
     demande.followRedirects = false;
     return _executer(
       () async => http.Response.fromStream(await _client.send(demande)),

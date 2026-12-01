@@ -68,6 +68,7 @@ class Demo(BaseHTTPRequestHandler):
             ia_est_valide = lire("ia_est_valide")
             ia_classe = lire("ia_classe")
             ia_confiance = float(lire("ia_confiance"))
+            ia_modele_version = lire("ia_modele_version") if "ia_modele_version" in champs else None
             if (
                 photo.get_content_type() != "image/jpeg"
                 or not photo.get_payload(decode=True).startswith(b"\xff\xd8\xff")
@@ -89,6 +90,7 @@ class Demo(BaseHTTPRequestHandler):
                 "ia_est_valide": ia_est_valide == "true",
                 "ia_classe": ia_classe,
                 "ia_confiance": ia_confiance,
+                "ia_modele_version": ia_modele_version,
                 "date_creation": datetime.now(timezone.utc).isoformat(),
             }
             SIGNALEMENTS.append(signalement)

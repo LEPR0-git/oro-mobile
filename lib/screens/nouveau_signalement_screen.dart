@@ -13,10 +13,12 @@ class NouveauSignalementScreen extends StatefulWidget {
     super.key,
     required this.api,
     required this.utilisateurId,
+    this.accessToken,
   });
 
   final ApiService api;
   final String utilisateurId;
+  final String? accessToken;
 
   @override
   State<NouveauSignalementScreen> createState() =>
@@ -128,6 +130,7 @@ class _NouveauSignalementScreenState extends State<NouveauSignalementScreen> {
       final confirmation = await widget.api.envoyer(
         jpeg: photo.jpeg,
         utilisateurId: widget.utilisateurId,
+        accessToken: widget.accessToken,
         latitude: position.latitude,
         longitude: position.longitude,
         analyse: photo.resultat,

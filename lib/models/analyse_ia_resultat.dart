@@ -5,11 +5,13 @@ class AnalyseIaResultat {
   final String classePredite;
   final double confiance;
   final String motif;
+  final String versionModele;
 
   AnalyseIaResultat({
     required this.estValide,
     required this.classePredite,
     required this.confiance,
     required this.motif,
+    required this.versionModele,
   });
 }

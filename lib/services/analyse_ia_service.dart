@@ -1,6 +1,7 @@
 import 'dart:isolate';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
@@ -28,7 +29,10 @@ class AnalyseIaService {
         '${dossier.path}/model.tflite',
       ).writeAsBytes(poids);
       final chemin = fichier.path;
-      return await Isolate.run(() => _inferer(photo, chemin, libelles));
+      return await Isolate.run(() {
+        final version = 'r1-${sha256.convert(poids)}';
+        return _inferer(photo, chemin, libelles, version);
+      });
     } finally {
       await dossier.delete(recursive: true);
     }
@@ -38,6 +42,7 @@ class AnalyseIaService {
     Uint8List photo,
     String chemin,
     String libelles,
+    String versionModele,
   ) {
     final decodee = img.decodeImage(photo);
     if (decodee == null) throw const FormatException('Photo illisible');
@@ -79,6 +84,7 @@ class AnalyseIaService {
           classe == 'ashcan' && confiance >= AnalyseIaResultat.seuil;
       resultat = AnalyseIaResultat(
         estValide: estValide,
+        versionModele: versionModele,
         classePredite: classe,
         confiance: confiance,
         motif: estValide
